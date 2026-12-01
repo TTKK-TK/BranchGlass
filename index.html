@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#172c38" />
+    <meta
+      name="description"
+      content="把 Git 分支、暂存与冲突画在同一张图上。在浏览器中练习，每一步都可撤销。"
+    />
+    <title>BranchGlass · Git 分支实验台</title>
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <a class="brand" href="#main"
+          ><img src="./mark.svg" alt="" width="30" height="30" />BranchGlass</a
+        >
+        <nav>
+          <button id="help">操作指南</button
+          ><a href="https://github.com/TTKK-TK/BranchGlass">GitHub ↗</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="intro">
+        <div>
+          <h1>分支实验台</h1>
+          <p>亲手做一次 Git 合并，看清每个文件去了哪里。</p>
+        </div>
+        <div class="intro-actions">
+          <button id="openLessons">切换练习 ▾</button><button id="saveSession">导出进度 ↓</button
+          ><button id="loadSession">导入进度 ↑</button
+          ><input type="file" accept=".json,application/json" id="sessionFile" hidden />
+        </div>
+      </div>
+      <section class="lesson" aria-labelledby="lessonTitle">
+        <div>
+          <div class="cap" id="lessonSkill"></div>
+          <h2 id="lessonTitle">两条分支改了同一行</h2>
+          <p id="lessonHint"></p>
+        </div>
+        <div class="lesson-tasks">
+          <ol id="steps"></ol>
+          <button id="guided" class="mint">开始练习</button>
+        </div>
+      </section>
+      <div class="stage-layout">
+        <section class="graph-panel">
+          <div class="panel-header">
+            <h2>提交图</h2>
+            <div class="minor">
+              <button id="undo" aria-label="撤销上一步">↶ 撤销</button
+              ><button id="redo" aria-label="重做上一步">↷ 重做</button>
+            </div>
+          </div>
+          <div class="graph-scroll" aria-label="提交历史图，可横向滚动">
+            <svg id="graph" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div class="legend">
+            <span><i></i>当前分支</span><span><i></i>其他分支</span><span id="graphStats"></span>
+          </div>
+        </section>
+        <section class="inspect">
+          <div class="panel-header">
+            <h2>提交详情</h2>
+            <code id="inspectId"></code>
+          </div>
+          <h3 id="inspectTitle"></h3>
+          <div id="inspectParents" class="parents"></div>
+          <div id="inspectDiff"></div>
+        </section>
+      </div>
+      <section id="conflictPanel" class="conflict" tabindex="-1" hidden>
+        <div class="panel-header">
+          <h2>解决冲突</h2>
+          <button id="abort">中止合并</button>
+        </div>
+        <p id="conflictHint"></p>
+        <div id="conflictList"></div>
+      </section>
+      <div class="work-layout">
+        <section class="work-panel">
+          <div class="panel-header">
+            <h2>工作区与暂存区</h2>
+            <button id="newFile">＋ 新建文件</button>
+          </div>
+          <div class="work-body">
+            <div id="files" class="files" role="group" aria-label="项目文件"></div>
+            <div class="editor">
+              <div class="editor-bar">
+                <strong id="pathTitle">文件</strong><span id="fileStatus"></span>
+              </div>
+              <label class="sr-only" for="textEditor">文件内容</label
+              ><textarea id="textEditor" rows="5" spellcheck="false"></textarea>
+              <div class="row">
+                <button id="saveEdit">保存修改</button><button id="stageFile">暂存</button
+                ><button id="unstageFile">取消暂存</button><button id="deleteFile">删除文件</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="ops">
+          <div class="panel-header">
+            <h2>分支与提交</h2>
+            <code id="headName"></code>
+          </div>
+          <div class="field">
+            <label for="branchSelect">切换到分支</label
+            ><select id="branchSelect"></select>
+          </div>
+          <div class="row">
+            <button id="addBranch">新建分支</button><button id="chooseMerge">合并其他分支</button>
+          </div>
+          <label for="commitMsg">提交说明</label>
+          <div class="commit-row">
+            <input id="commitMsg" maxlength="128" placeholder="这次改了什么？" /><button
+              id="commit"
+              class="primary"
+            >
+              提交
+            </button>
+          </div>
+        </section>
+      </div>
+      <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+      <details class="history">
+        <summary>本次操作记录 <span id="historyCount">0</span></summary>
+        <ol id="history"></ol>
+      </details>
+      <footer>
+        <span>BranchGlass · 浏览器内的 Git 练习场</span><button id="reset">重置本练习</button>
+      </footer>
+    </main>
+    <dialog id="lessonsDialog">
+      <div class="dialog-head">
+        <h2>选择练习</h2>
+        <button class="close" aria-label="关闭">×</button>
+      </div>
+      <div id="lessonChoices"></div>
+    </dialog>
+    <dialog id="actionDialog">
+      <form id="actionForm">
+        <div class="dialog-head">
+          <h2 id="actionTitle"></h2>
+          <button type="button" class="close" aria-label="关闭">×</button>
+        </div>
+        <p id="actionHint"></p>
+        <label for="actionText" id="actionLabel"></label><input id="actionText" maxlength="128" /><label
+          for="actionSelect"
+          id="selectLabel"
+          hidden
+          >分支</label
+        ><select id="actionSelect" hidden></select>
+        <div id="actionError" role="alert"></div>
+        <button id="actionConfirm" class="primary" type="submit">确认</button>
+      </form>
+    </dialog>
+    <dialog id="helpDialog">
+      <div class="dialog-head">
+        <h2>怎么玩</h2>
+        <button class="close" aria-label="关闭">×</button>
+      </div>
+      <p>选中提交图里的圆点，可以看当时的文件变化。图中标签是分支名，连线指向提交的来处。</p>
+      <p>
+        在工作区修改文件后，先点“保存修改”，再点“暂存”。填写提交说明后，暂存的内容才会生成新的提交节点。
+      </p>
+      <p>
+        左、右方向键可在提交之间移动。撤销和重做作用于这次练习；导出进度可以稍后接着练。模拟器按整份文件判断冲突。
+      </p>
+    </dialog>
+    <noscript>分支实验台需要 JavaScript。也可以在本地用命令行回放已导出的练习。</noscript>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>
