@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#183440">
+  <title>Git 二分排错 · BranchGlass</title>
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="top"><div>
+    <a class="brand" href="../"><img src="../mark.svg" width="30" height="30" alt="">BranchGlass</a>
+    <nav><a href="../">返回分支实验台 ↗</a></nav>
+  </div></header>
+  <main class="bisect-main">
+    <h1>Git 二分排错</h1>
+    <p class="lead">订单满 30 元应免配送费，最新版本却多收了 6 元。找出第一次算错的提交。</p>
+    <section class="progress-card" aria-label="排错进度">
+      <div><h2 id="progress" aria-live="polite" tabindex="-1"></h2><p id="hint"></p></div>
+      <div class="actions"><button id="undo" type="button">↶ 撤销标记</button><button id="reset" type="button">重新开始</button></div>
+    </section>
+    <div class="lab-grid">
+      <section class="history panel">
+        <div class="section-head"><h2>提交图</h2><button id="suggest" type="button">选中推荐版本</button></div>
+        <div class="graph-scroll"><svg id="graph"></svg></div>
+        <div class="log"><h3>测试记录</h3><ol id="attempts"></ol><p id="noAttempts">还没有标记版本。</p></div>
+      </section>
+      <section class="check panel" aria-labelledby="checkout">
+        <div class="section-head"><h2 id="checkout">检验版本</h2><code id="sha"></code></div>
+        <div class="inset">
+          <h3 id="subject"></h3><p id="reason"></p><p class="split" id="split"></p>
+          <button id="run" class="mint" type="button">运行运费测试</button>
+          <div id="testOutput" hidden>
+            <table><caption>订单边界测试，单位为元</caption><thead><tr><th>订单</th><th>预期运费</th><th>实际运费</th></tr></thead><tbody id="cases"></tbody></table>
+          </div>
+          <div class="verdicts">
+            <button id="good" type="button">标记正常</button>
+            <button id="bad" type="button">标记异常</button>
+            <button id="skip" type="button">跳过此版本</button>
+          </div>
+          <p role="status" id="notice"></p>
+        </div>
+      </section>
+    </div>
+    <section class="candidates panel"><div class="section-head"><h2>仍可能引入故障的提交</h2></div><ul id="candidates"></ul></section>
+    <noscript><p>此练习需要 JavaScript 在浏览器本地计算提交关系。</p></noscript>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+</body></html>
