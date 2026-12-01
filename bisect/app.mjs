@@ -1,5 +1,5 @@
 import { analyzeBisect, createBisect, createShippingLab, markBisect, testShipping, undoBisect } from '../lib/bisect.mjs';
-import { renderGraph } from '../lib/graph.mjs';
+import { nameCommitButton, renderGraph } from '../lib/graph.mjs';
 
 const lab = createShippingLab();
 const repo = lab.repo;
@@ -56,11 +56,12 @@ function render() {
     const id = node.dataset.commitId, tag = view.labels.get(id);
     const description = tag ? words[tag] : view.candidates.includes(id) ? '仍是候选' : '已排除';
     node.dataset.bisect = tag === 'skip' ? 'skipped' : view.candidates.includes(id) ? 'candidate' : 'excluded';
-    node.setAttribute('aria-label', node.getAttribute('aria-label') + ' · ' + description);
+    node.setAttribute('aria-description', node.getAttribute('aria-description') + ' · ' + description);
     if (tag) {
       const code = Array.from(node.children).filter(child => child.localName === 'text').at(-1);
       if (code) code.textContent += ' · ' + words[tag];
     }
+    nameCommitButton(node);
     if (id === selected && selected !== lastVisibleSelection) {
       const scroller = $('graph').parentElement, box = scroller.getBoundingClientRect(), focus = node.getBoundingClientRect();
       if (focus.left < box.left + 8 || focus.right > box.right - 8) {

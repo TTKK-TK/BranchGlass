@@ -86,7 +86,24 @@ async function saveCommit(page, message) {
   assert.equal(await page.locator('#inspectTitle').textContent(), message);
 }
 
+async function optionalAxe(page, state) {
+  if (!process.env.AXE_CORE_PATH) return;
+  await page.addScriptTag({path: process.env.AXE_CORE_PATH});
+  const findings = await page.evaluate(async () => {
+    const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
+    const results = await window.axe.run(document, {runOnly: {type: 'tag', values: tags}});
+    return results.violations.map(rule => [rule.id, rule.nodes.map(node => node.target)]);
+  });
+  assert.deepEqual(findings, [], state + ' contains automatic WCAG findings');
+}
+
 async function checkGraphKeyboard(page) {
+  await optionalAxe(page, 'commit graph');
+  for (const button of await page.locator('#graph [data-commit-id]').all()) {
+    const visual = await button.locator('text').allTextContents();
+    assert.equal(await button.getAttribute('aria-label'), visual.filter(Boolean).join(' '));
+    assert.ok((await button.getAttribute('aria-description')).includes(await button.getAttribute('data-commit-id')));
+  }
   const selected = await page.locator('#inspectId').textContent();
   const tabStop = page.locator('#graph [tabindex="0"]');
   assert.equal(await tabStop.count(), 1);

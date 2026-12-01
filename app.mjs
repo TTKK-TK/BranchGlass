@@ -222,6 +222,7 @@ function renderLesson() {
 function showDiff(before, after, parent) {
   const diff = diffLines(before, after);
   const out = node('div', undefined, 'diff');
+  out.setAttribute('role', 'group');
   out.setAttribute('aria-label', '文件行差异');
   for (const row of diff.rows) {
     const line = node('div', undefined, row.kind);

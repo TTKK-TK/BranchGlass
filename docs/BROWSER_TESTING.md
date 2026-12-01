@@ -29,3 +29,9 @@ node tools/browser-smoke.mjs
 | `BROWSER_BIN` | 指定 Chromium 或 Chrome for Testing headless shell 的可执行文件。默认使用 Playwright 管理的 Chromium。 |
 
 测试断言失败时，进程会以非零状态退出。移动端检查采用 Chromium 视口模拟，未覆盖实体手机和其他浏览器引擎。
+
+## 键盘与标签核验
+
+用 Chrome for Testing 158 和 axe-core 4.14.1 检查了提交图、练习选择框、合并冲突、HEAD 找回和二分排错五个状态。修正后的差异行号在删除底色上对比度为 5.35∶1，在新增底色上为 5.66∶1。图中提交按钮的读出名称按屏幕顺序包含标题、短哈希和分支标签，完整哈希保留在描述中。
+
+如果本机安装了 `axe-core@4.14.1`，可把 `AXE_CORE_PATH` 指向该包的 `axe.min.js` 再运行浏览器测试。启用 WCAG 2、2.1、2.2 的 A/AA 标签。自动工具对部分叠放的 SVG 文字和对话框符号给出“需人工检查”，这些项目未计为自动通过。

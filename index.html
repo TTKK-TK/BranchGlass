@@ -56,7 +56,7 @@
               ><button id="redo" aria-label="重做上一步">↷ 重做</button>
             </div>
           </div>
-          <div class="graph-scroll" aria-label="提交历史图，可横向滚动">
+          <div class="graph-scroll" role="region" aria-label="提交历史图，可横向滚动">
             <svg id="graph" xmlns="http://www.w3.org/2000/svg"></svg>
           </div>
           <div class="legend">
@@ -134,16 +134,16 @@
         <span>BranchGlass · 浏览器内的 Git 练习场</span><button id="reset">重置本练习</button>
       </footer>
     </main>
-    <dialog id="lessonsDialog">
+    <dialog id="lessonsDialog" aria-labelledby="lessonsTitle">
       <div class="dialog-head">
-        <h2>选择练习</h2>
+        <h2 id="lessonsTitle">选择练习</h2>
         <button class="close" aria-label="关闭">×</button>
       </div>
         <div id="lessonChoices"></div>
         <a class="choice" href="./bisect/index.html"><b>二分排错：哪个版本引入了故障？</b><span>在有分支的历史里测试订单金额，逐步缩小候选范围。</span></a>
         <a class="choice" href="./recovery/index.html"><b>找回消失的提交</b><span>沿 HEAD 的本机记录，找回被回退的避雨路线和电台清单。</span></a>
     </dialog>
-    <dialog id="actionDialog">
+    <dialog id="actionDialog" aria-labelledby="actionTitle">
       <form id="actionForm">
         <div class="dialog-head">
           <h2 id="actionTitle"></h2>
@@ -160,9 +160,9 @@
         <button id="actionConfirm" class="primary" type="submit">确认</button>
       </form>
     </dialog>
-    <dialog id="helpDialog">
+    <dialog id="helpDialog" aria-labelledby="helpTitle">
       <div class="dialog-head">
-        <h2>怎么玩</h2>
+        <h2 id="helpTitle">怎么玩</h2>
         <button class="close" aria-label="关闭">×</button>
       </div>
       <p>选中提交图里的圆点，可以看当时的文件变化。图中标签是分支名，连线指向提交的来处。</p>
