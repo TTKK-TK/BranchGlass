@@ -17,6 +17,7 @@
 | 让主分支追上新路线 | 两个分支的标签落到同一节点，提交总数相同。 |
 | 自由实验 | 自建文件和分支，导出 JSON 后，可在浏览器或终端回放每一步。 |
 | [二分排错](https://ttkk-tk.github.io/BranchGlass/bisect/index.html) | 根据真实提交快照测试 30 元订单的运费，观察 8 个可能出错的版本怎样缩小到 1 个。候选分数还用原生 Git 核对过。 |
+| [找回消失的提交](https://ttkk-tk.github.io/BranchGlass/recovery/index.html) | 主分支回退两步后，用 HEAD 移动记录找到旧版本，给它建分支，再逐行核对避雨路线和电台清单。[练习说明](docs/RECOVERY.md) |
 
 提交图支持鼠标和键盘。Tab 聚焦图中节点，左右键沿父子关系移动，Enter 打开详情。文件差异、提交说明和冲突处理都有文字控件，可在手机上使用。
 

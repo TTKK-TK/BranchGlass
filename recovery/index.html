@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#16343c" />
+    <meta
+      name="description"
+      content="在浏览器里模拟一次 Git 回退，从 HEAD 的本机记录找回路线与电台清单。"
+    />
+    <title>找回消失的提交 · BranchGlass</title>
+    <link rel="icon" href="../mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#lesson">跳到练习</a>
+    <header>
+      <nav>
+        <a class="brand" href="../index.html"
+          ><img src="../mark.svg" width="28" height="28" alt="" />BranchGlass</a
+        ><a href="../index.html">返回分支实验台 ↗</a>
+      </nav>
+    </header>
+    <main id="lesson">
+      <h1>找回消失的提交</h1>
+      <p class="intro">
+        采风队刚把松亭避雨点和电台清单写进两个提交。让主分支回退两步，再用本机的 HEAD 记录找回它们。
+      </p>
+      <section class="actionbar" aria-labelledby="stepTitle">
+        <div>
+          <h2 id="stepTitle">先看出发前的文件</h2>
+          <p id="hint"></p>
+          <code id="command">git status --short</code>
+        </div>
+        <div class="actions">
+          <button id="accident" class="primary">模拟回退两次提交</button
+          ><button id="undo" disabled>↶ 撤销</button><button id="redo" disabled>↷ 重做</button>
+        </div>
+      </section>
+      <div class="grid">
+        <section class="card">
+          <div class="heading">
+            <h2>提交与分支</h2>
+            <span id="graphCount"></span>
+          </div>
+          <label class="toggle"
+            ><input id="includeLog" type="checkbox" /> 图中也显示 HEAD 记录里的提交</label
+          >
+          <ol id="graph" class="graph" aria-label="提交图，从新到旧"></ol>
+          <p class="note">圆点之间的线通向父提交。HEAD 标出当前使用的分支。</p>
+        </section>
+        <section class="card">
+          <div class="heading">
+            <h2>所选提交的快照</h2>
+            <code id="selectedID"></code>
+          </div>
+          <h3 id="selectedSubject" tabindex="-1"></h3>
+          <div id="snapshot" class="files"></div>
+        </section>
+      </div>
+      <div class="grid">
+        <section class="card">
+          <div class="heading">
+            <h2>HEAD 移动记录</h2>
+            <code>git reflog</code>
+          </div>
+          <p class="note">上面是最近一次移动。点一条记录，查它当时指向的文件。</p>
+          <ol id="log" class="log" aria-label="HEAD 的本机移动记录"></ol>
+        </section>
+        <section class="card">
+          <h2>建立找回分支</h2>
+          <form id="restore">
+            <label for="target">起点（提交编号或 HEAD@{序号}）</label>
+            <input
+              id="target"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="55"
+              placeholder="点一条移动记录，或输入编号"
+            />
+            <p class="targetHint" id="targetHint" hidden>
+              <span></span> <a href="#selectedSubject">查看这份快照 ↑</a>
+            </p>
+            <button id="branch" class="primary" disabled>在此建立 rescue-route</button>
+          </form>
+          <div class="switch">
+            <span>切换工作区</span><button id="main" disabled>main</button
+            ><button id="rescue" disabled>rescue-route</button>
+          </div>
+          <p class="note">建立分支只给提交加上名字。切到该分支后，工作区才会出现它的文件。</p>
+          <div class="result">
+            <b id="resultTitle">等待模拟回退</b>
+            <p id="resultDetail"></p>
+            <button id="verify" disabled>核对两份文件</button>
+          </div>
+          <p id="message" role="status" aria-live="polite" aria-atomic="true"></p>
+        </section>
+      </div>
+      <section class="card work">
+        <div class="heading">
+          <h2>当前工作区</h2>
+          <code id="workBranch"></code>
+        </div>
+        <p id="workStatus"></p>
+        <div id="worktree" class="files"></div>
+      </section>
+      <details>
+        <summary>这些记录会保存多久？</summary>
+        <p>
+          HEAD 记录保存在这份本地仓库里。换一台电脑重新克隆，得不到这里的回退记录。Git 通常在清理时按 90
+          天处理旧记录，对从当前分支顶点到不了的旧记录默认按 30 天处理；仓库可以改这些期限。
+        </p>
+        <p>
+          找到还在的提交后，给它建一个分支，让分支名一直指得回去。没有提交的“更换电池”这一行，只存在回退前的工作区，HEAD
+          记录里没有它。
+        </p>
+        <p><a href="https://git-scm.com/docs/git-reflog">Git 的 reflog 文档 ↗</a></p>
+      </details>
+      <footer>BranchGlass · 本页只在浏览器内模拟 Git 操作</footer>
+    </main>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>
