@@ -128,14 +128,33 @@ test('native Git independently scores pivots and identifies the same first bad c
         }));
         const view = analyzeBisect(repo, createBisect(repo, { good, bad }));
         for (const split of view.partitions.values()) assert.equal(scores.get(mapping.get(split.id)), Math.min(split.ifGood, split.ifBad));
-        let output = git(['bisect', 'start', '--no-checkout', mapping.get(bad), mapping.get(good)]);
-        for (let i = 0; !output.includes('is the first bad commit'); i++) {
-          assert.ok(i < mapping.size);
+        git(['bisect', 'start', '--no-checkout', mapping.get(bad), mapping.get(good)]);
+        const idByObject = new Map([...mapping].map(([id, object]) => [object, id]));
+        let state = createBisect(repo, { good, bad });
+        let previousCount = mapping.size + 1;
+        for (;;) {
+          const badObject = git(['rev-parse', '--verify', 'refs/bisect/bad']);
+          const goodObjects = git(['for-each-ref', '--format=%(objectname)', 'refs/bisect/good-*']).split(/\s+/u);
+          assert.ok(goodObjects.includes(mapping.get(good)));
+          const remaining = git(['rev-list', badObject, '--not', ...goodObjects]).split(/\s+/u);
+          const expected = analyzeBisect(repo, state);
+          assert.deepEqual(remaining.slice().sort(), expected.candidates.map(id => mapping.get(id)).sort());
+          assert.ok(remaining.length < previousCount, 'Each native test must eliminate at least one candidate.');
+          if (remaining.length === 1) {
+            assert.equal(remaining[0], mapping.get(culprit));
+            assert.equal(badObject, remaining[0]);
+            assert.equal(expected.culprit, culprit);
+            break;
+          }
+          previousCount = remaining.length;
           const oid = git(['rev-parse', 'BISECT_HEAD']);
+          assert.ok(remaining.includes(oid), 'Git must select a remaining candidate.');
           const actual = git(['show', oid + ':checkout-test.txt']);
-          output = git(['bisect', actual === 'fail' ? 'bad' : 'good', oid]);
+          assert.ok(['pass', 'fail'].includes(actual));
+          const verdict = actual === 'fail' ? 'bad' : 'good';
+          state = markBisect(repo, state, idByObject.get(oid), verdict);
+          git(['bisect', verdict, oid]);
         }
-        assert.ok(output.includes(mapping.get(culprit) + ' is the first bad commit'), output);
         git(['bisect', 'reset']);
       }
     } finally {
