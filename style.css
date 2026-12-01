@@ -317,6 +317,7 @@ button.mint {
 }
 .inspect code,
 .ops code {
+  min-width: 0;
   font-size: 11px;
   color: #315945;
   background: #e8efdf;
@@ -458,6 +459,7 @@ summary {
   flex: none;
 }
 .feedback {
+  overflow-wrap: anywhere;
   min-height: 20px;
   margin: 8px 2px;
   color: #3e6144;
